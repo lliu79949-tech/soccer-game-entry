@@ -7,7 +7,9 @@ import { TEAMS } from './teams.js';
 import { roundRect } from './render-pitch.js';
 
 function depthScale(y) {
-  return 1.02 + ((y - PITCH.top) / PITCH.height) * 0.22;
+  // Sized to stay readable in a small contact-sheet thumbnail: big enough
+  // for kit colours and shirt numbers, small enough for passing lanes.
+  return 1.13 + ((y - PITCH.top) / PITCH.height) * 0.25;
 }
 
 export function drawPlayers(ctx, state) {
@@ -29,9 +31,9 @@ function drawPlayer(ctx, state, player) {
   ctx.translate(player.x, player.y);
 
   // Ground shadow first, unrotated.
-  ctx.fillStyle = 'rgba(0,40,10,0.30)';
+  ctx.fillStyle = 'rgba(0,35,8,0.40)';
   ctx.beginPath();
-  ctx.ellipse(3, 5, 15 * scale, 5.5 * scale, 0, 0, Math.PI * 2);
+  ctx.ellipse(4, 6, 17 * scale, 6.5 * scale, 0, 0, Math.PI * 2);
   ctx.fill();
 
   if (player === state.activePlayer && player.team === 0 && state.phase === 'play') {
@@ -60,8 +62,8 @@ function drawPlayer(ctx, state, player) {
   ctx.fillStyle = shorts;
   roundRect(ctx, -8.5, hipY - 3, 17, 10, 3);
   ctx.fill();
-  ctx.strokeStyle = 'rgba(0,0,0,0.22)';
-  ctx.lineWidth = 1;
+  ctx.strokeStyle = 'rgba(0,0,0,0.35)';
+  ctx.lineWidth = 1.3;
   ctx.stroke();
 
   // Torso: shoulders wider than waist, darker at the sides.
@@ -77,12 +79,13 @@ function drawPlayer(ctx, state, player) {
   ctx.lineTo(-8.5, hipY + 1);
   ctx.closePath();
   ctx.fill();
-  ctx.strokeStyle = 'rgba(0,0,0,0.25)';
+  ctx.strokeStyle = 'rgba(10,10,14,0.42)';
+  ctx.lineWidth = 1.5;
   ctx.stroke();
 
   // Trim across the chest, and Tidewater's white sash.
   ctx.fillStyle = team.trim;
-  ctx.fillRect(-10.4, shoulderY + 3.4, 20.8, 2.6);
+  ctx.fillRect(-10.4, shoulderY + 3.2, 20.8, 3.2);
   if (team.sash && !player.isKeeper) {
     ctx.save();
     ctx.beginPath();
@@ -107,11 +110,12 @@ function drawPlayer(ctx, state, player) {
   ctx.save();
   ctx.scale(facingSide, 1);
   ctx.fillStyle = player.isKeeper ? '#1c1c22' : '#ffffff';
-  ctx.font = '800 13px Arial, Helvetica, sans-serif';
+  ctx.font = '900 14.5px Arial, Helvetica, sans-serif';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.shadowColor = 'rgba(0,0,0,0.45)';
-  ctx.shadowBlur = 2;
+  ctx.strokeStyle = player.isKeeper ? 'rgba(255,255,255,0.4)' : 'rgba(0,0,0,0.55)';
+  ctx.lineWidth = 3;
+  ctx.strokeText(String(player.number), 0, (shoulderY + hipY) / 2 + 2.5);
   ctx.fillText(String(player.number), 0, (shoulderY + hipY) / 2 + 2.5);
   ctx.restore();
 
@@ -129,21 +133,21 @@ function drawLegs(ctx, player, team, hipY, swing, running) {
     const kneeY = hipY + 8;
     // Thigh in skin, shin in sock colour, black boot.
     ctx.strokeStyle = player.skin;
-    ctx.lineWidth = 5;
+    ctx.lineWidth = 5.6;
     ctx.lineCap = 'round';
     ctx.beginPath();
     ctx.moveTo(side * 4.4, hipY + 4);
     ctx.lineTo(kneeX, kneeY);
     ctx.stroke();
     ctx.strokeStyle = player.isKeeper ? '#1c1c22' : team.socks;
-    ctx.lineWidth = 4.4;
+    ctx.lineWidth = 5;
     ctx.beginPath();
     ctx.moveTo(kneeX, kneeY);
     ctx.lineTo(footX, footY - 1.5);
     ctx.stroke();
     ctx.fillStyle = '#17171c';
     ctx.beginPath();
-    ctx.ellipse(footX + 2.2, footY - 0.8, 4.4, 2.4, 0, 0, Math.PI * 2);
+    ctx.ellipse(footX + 2.2, footY - 0.8, 4.9, 2.7, 0, 0, Math.PI * 2);
     ctx.fill();
   }
 }
@@ -166,14 +170,14 @@ function drawArms(ctx, player, shirt, shoulderY, swing) {
       handY = shoulderY + 13;
     }
     ctx.strokeStyle = shirt;
-    ctx.lineWidth = 5.4;
+    ctx.lineWidth = 6;
     ctx.lineCap = 'round';
     ctx.beginPath();
     ctx.moveTo(side * 10, shoulderY + 2);
     ctx.lineTo((side * 10 + handX) / 2, (shoulderY + 2 + handY) / 2);
     ctx.stroke();
     ctx.strokeStyle = player.skin;
-    ctx.lineWidth = 4.2;
+    ctx.lineWidth = 4.6;
     ctx.beginPath();
     ctx.moveTo((side * 10 + handX) / 2, (shoulderY + 2 + handY) / 2);
     ctx.lineTo(handX, handY);
@@ -181,7 +185,7 @@ function drawArms(ctx, player, shirt, shoulderY, swing) {
     if (player.isKeeper) {
       ctx.fillStyle = '#f5f1e6';
       ctx.beginPath();
-      ctx.arc(handX, handY, 3.6, 0, Math.PI * 2);
+      ctx.arc(handX, handY, 4.1, 0, Math.PI * 2);
       ctx.fill();
     }
   }
@@ -190,7 +194,7 @@ function drawArms(ctx, player, shirt, shoulderY, swing) {
 function drawHead(ctx, player, headY) {
   ctx.fillStyle = player.skin;
   ctx.beginPath();
-  ctx.arc(0, headY, 6.8, 0, Math.PI * 2);
+  ctx.arc(0, headY, 7.4, 0, Math.PI * 2);
   ctx.fill();
   ctx.strokeStyle = 'rgba(0,0,0,0.18)';
   ctx.lineWidth = 1;
@@ -198,8 +202,8 @@ function drawHead(ctx, player, headY) {
   // Hair over the crown.
   ctx.fillStyle = player.hair;
   ctx.beginPath();
-  ctx.arc(0, headY - 1.6, 6.6, Math.PI * 1.02, Math.PI * 1.98);
-  ctx.quadraticCurveTo(0, headY - 3.4, -6.4, headY - 1.8);
+  ctx.arc(0, headY - 1.7, 7.2, Math.PI * 1.02, Math.PI * 1.98);
+  ctx.quadraticCurveTo(0, headY - 3.8, -7, headY - 2);
   ctx.closePath();
   ctx.fill();
 }
@@ -207,22 +211,30 @@ function drawHead(ctx, player, headY) {
 function drawActiveRing(ctx, state, scale) {
   const pulse = 1 + Math.sin(state.time * 6) * 0.07;
   ctx.save();
-  ctx.strokeStyle = '#ffd23e';
-  ctx.lineWidth = 3;
-  ctx.shadowColor = 'rgba(255,210,62,0.8)';
-  ctx.shadowBlur = 7;
+  ctx.fillStyle = 'rgba(255,210,62,0.16)';
   ctx.beginPath();
-  ctx.ellipse(0, 4, 19 * scale * pulse, 8 * scale * pulse, 0, 0, Math.PI * 2);
+  ctx.ellipse(0, 4, 20 * scale * pulse, 8.5 * scale * pulse, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = '#ffd23e';
+  ctx.lineWidth = 3.5;
+  ctx.shadowColor = 'rgba(255,210,62,0.85)';
+  ctx.shadowBlur = 8;
+  ctx.beginPath();
+  ctx.ellipse(0, 4, 20 * scale * pulse, 8.5 * scale * pulse, 0, 0, Math.PI * 2);
   ctx.stroke();
   // Chevron above his head so he is findable in a crowd of bodies.
   ctx.fillStyle = '#ffd23e';
   const bobY = Math.sin(state.time * 6) * 2;
   ctx.beginPath();
-  ctx.moveTo(-6, -52 * scale + bobY);
-  ctx.lineTo(6, -52 * scale + bobY);
-  ctx.lineTo(0, -43 * scale + bobY);
+  ctx.moveTo(-7, -54 * scale + bobY);
+  ctx.lineTo(7, -54 * scale + bobY);
+  ctx.lineTo(0, -44 * scale + bobY);
   ctx.closePath();
   ctx.fill();
+  ctx.shadowBlur = 0;
+  ctx.strokeStyle = 'rgba(60,40,0,0.65)';
+  ctx.lineWidth = 1.4;
+  ctx.stroke();
   ctx.restore();
 }
 
@@ -241,19 +253,23 @@ export function drawPassLane(ctx, state) {
   if (!hint || state.phase !== 'play') return;
   const ball = state.ball;
   ctx.save();
-  ctx.strokeStyle = hint.through ? 'rgba(255,210,62,0.85)' : 'rgba(255,255,255,0.75)';
-  ctx.lineWidth = 2.6;
-  ctx.setLineDash([2, 9]);
+  ctx.strokeStyle = hint.through ? 'rgba(255,210,62,0.95)' : 'rgba(255,255,255,0.9)';
+  ctx.lineWidth = 4;
+  ctx.setLineDash([0.1, 12]);
   ctx.lineCap = 'round';
   ctx.beginPath();
   ctx.moveTo(ball.x, ball.y);
   ctx.lineTo(hint.x, hint.y);
   ctx.stroke();
   ctx.setLineDash([]);
-  ctx.strokeStyle = hint.through ? '#ffd23e' : '#ffffff';
-  ctx.lineWidth = 2.4;
+  ctx.fillStyle = hint.through ? 'rgba(255,210,62,0.18)' : 'rgba(255,255,255,0.15)';
   ctx.beginPath();
-  ctx.ellipse(hint.x, hint.y + 4, 17, 7.5, 0, 0, Math.PI * 2);
+  ctx.ellipse(hint.x, hint.y + 4, 19, 8.5, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = hint.through ? '#ffd23e' : '#ffffff';
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.ellipse(hint.x, hint.y + 4, 19, 8.5, 0, 0, Math.PI * 2);
   ctx.stroke();
   if (hint.through) {
     const angle = Math.atan2(hint.y - ball.y, hint.x - ball.x);
@@ -271,10 +287,10 @@ export function drawPassLane(ctx, state) {
 export function drawBallTrail(ctx, state) {
   ctx.save();
   for (const point of state.ball.trail) {
-    const alpha = clamp(point.life / 0.32, 0, 1) * 0.34;
+    const alpha = clamp(point.life / 0.32, 0, 1) * 0.5;
     ctx.fillStyle = `rgba(255,255,255,${alpha.toFixed(3)})`;
     ctx.beginPath();
-    ctx.arc(point.x, point.y - point.z * 0.55, BALL.radius * (0.55 + point.z * 0.012), 0, Math.PI * 2);
+    ctx.arc(point.x, point.y - point.z * 0.55, BALL.radius * (0.72 + point.z * 0.014), 0, Math.PI * 2);
     ctx.fill();
   }
   ctx.restore();
@@ -284,7 +300,9 @@ export function drawBall(ctx, state) {
   const ball = state.ball;
   const lift = ball.z;
   const drawY = ball.y - lift * 0.55;
-  const radius = BALL.radius + lift * 0.06;
+  // Drawn a touch larger than its physics radius so it never gets lost
+  // against the grass in a small screenshot.
+  const radius = BALL.radius * 1.22 + lift * 0.07;
 
   ctx.save();
   // Shadow stays on the grass and shrinks as the ball climbs.
@@ -294,6 +312,18 @@ export function drawBall(ctx, state) {
   ctx.ellipse(ball.x + lift * 0.22, ball.y + 6, radius * shadowScale, radius * 0.42 * shadowScale, 0, 0, Math.PI * 2);
   ctx.fill();
 
+  // A struck ball carries a soft halo, so a shot reads as power, not a dot.
+  const ballSpeed = Math.hypot(ball.vx, ball.vy);
+  if (ballSpeed > 260) {
+    const halo = ctx.createRadialGradient(ball.x, drawY, radius * 0.4, ball.x, drawY, radius * 2.4);
+    halo.addColorStop(0, 'rgba(255,255,240,0.38)');
+    halo.addColorStop(1, 'rgba(255,255,240,0)');
+    ctx.fillStyle = halo;
+    ctx.beginPath();
+    ctx.arc(ball.x, drawY, radius * 2.4, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
   const body = ctx.createRadialGradient(ball.x - radius * 0.35, drawY - radius * 0.4, radius * 0.2, ball.x, drawY, radius);
   body.addColorStop(0, '#ffffff');
   body.addColorStop(0.75, '#eef1f4');
@@ -302,8 +332,8 @@ export function drawBall(ctx, state) {
   ctx.beginPath();
   ctx.arc(ball.x, drawY, radius, 0, Math.PI * 2);
   ctx.fill();
-  ctx.strokeStyle = 'rgba(20,28,36,0.55)';
-  ctx.lineWidth = 1.4;
+  ctx.strokeStyle = 'rgba(20,28,36,0.65)';
+  ctx.lineWidth = 1.8;
   ctx.stroke();
 
   // Pentagon patches rolling with the ball's spin.
@@ -352,8 +382,8 @@ export function spawnConfetti(state, x, y, teamIndex, count) {
       vy: 40 + Math.random() * 90,
       rot: Math.random() * Math.PI,
       vr: (Math.random() - 0.5) * 9,
-      w: 5 + Math.random() * 5,
-      h: 3 + Math.random() * 4,
+      w: 6 + Math.random() * 5,
+      h: 3.5 + Math.random() * 4,
       color: colors[Math.floor(Math.random() * colors.length)],
       life: 2.6 + Math.random() * 1.2,
     });

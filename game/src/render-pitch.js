@@ -7,10 +7,12 @@ import { VIEW, PITCH, GOAL, MARKINGS, makeSeededRandom, clamp } from './config.j
 let pitchLayer = null;
 let crowdDots = null;
 
+// Deliberately muted and dark: the crowd is a backdrop, and at thumbnail
+// size bright dots compete with the players and the ball.
 const CROWD_COLORS = [
-  '#c8434f', '#e8e3d8', '#f2b33d', '#7e1220', '#d98a94',
-  '#2a9dab', '#e8f6f7', '#0e7c86', '#9fd4da', '#12263a',
-  '#5a6270', '#c9c2b4', '#8a93a3', '#3c4450',
+  '#8e3a44', '#b3ac9c', '#b9832f', '#5e1a24', '#9c666e',
+  '#2c6e78', '#aec4c7', '#15555e', '#678e94', '#1a2c3e',
+  '#454e5c', '#8f8978', '#5c6572', '#2e3642',
 ];
 
 function buildCrowdDots() {
@@ -23,9 +25,9 @@ function buildCrowdDots() {
     { x0: VIEW.width - 74, x1: VIEW.width - 8, y0: 116, y1: 640 }, // behind the Tide goal
   ];
   for (const band of bands) {
-    for (let y = band.y0; y < band.y1; y += 8) {
-      for (let x = band.x0; x < band.x1; x += 8) {
-        if (random() < 0.14) continue; // the odd empty seat
+    for (let y = band.y0; y < band.y1; y += 9) {
+      for (let x = band.x0; x < band.x1; x += 9) {
+        if (random() < 0.18) continue; // the odd empty seat
         // Home colours mass behind the left goal, away colours behind the right.
         let color;
         const roll = random();
@@ -35,7 +37,7 @@ function buildCrowdDots() {
         dots.push({
           x: x + random() * 5,
           y: y + random() * 5,
-          r: 1.9 + random() * 1.2,
+          r: 1.7 + random() * 1.0,
           color,
           phase: random() * Math.PI * 2,
         });
@@ -65,6 +67,14 @@ export function drawStands(ctx, state) {
     ctx.fill();
   }
 
+  // Tier shading: a dark wash plus row lines, so the dots read as seated
+  // stands in shadow rather than scattered confetti. The pitch layer is
+  // painted over the middle of this afterwards.
+  ctx.fillStyle = 'rgba(6,10,18,0.30)';
+  ctx.fillRect(0, 54, VIEW.width, VIEW.height - 54);
+  ctx.fillStyle = 'rgba(0,0,0,0.20)';
+  for (let y = 72; y < VIEW.height; y += 18) ctx.fillRect(0, y, VIEW.width, 2);
+
   drawStandBanners(ctx);
   drawFloodlightGlow(ctx);
 }
@@ -85,11 +95,16 @@ function banner(ctx, x, y, w, h, bg, fg, text) {
   ctx.fillStyle = bg;
   roundRect(ctx, x, y, w, h, 5);
   ctx.fill();
-  ctx.strokeStyle = 'rgba(255,255,255,0.35)';
-  ctx.lineWidth = 1.5;
+  ctx.fillStyle = 'rgba(255,255,255,0.12)';
+  ctx.fillRect(x + 2, y + 2, w - 4, h / 2 - 2);
+  ctx.fillStyle = 'rgba(0,0,0,0.20)';
+  ctx.fillRect(x + 2, y + h - 6, w - 4, 4);
+  ctx.strokeStyle = 'rgba(255,255,255,0.45)';
+  ctx.lineWidth = 2;
+  roundRect(ctx, x, y, w, h, 5);
   ctx.stroke();
   ctx.fillStyle = fg;
-  ctx.font = '800 19px Arial, Helvetica, sans-serif';
+  ctx.font = '900 20px Arial, Helvetica, sans-serif';
   ctx.fillText(text, x + w / 2, y + h / 2 + 1);
 }
 
@@ -101,7 +116,7 @@ export function drawAdvertisingBoards(ctx) {
   ctx.save();
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.font = '800 10px Arial, Helvetica, sans-serif';
+  ctx.font = '800 11px Arial, Helvetica, sans-serif';
   const boardW = 174;
   for (let i = 0; i < 6; i += 1) {
     const x = PITCH.left + i * boardW;
@@ -112,10 +127,12 @@ export function drawAdvertisingBoards(ctx) {
 }
 
 function board(ctx, x, y, w, h, index) {
-  const colors = ['#f2b33d', '#0e7c86', '#e8e3d8', '#b91c2e', '#12263a', '#e8f6f7'];
+  const colors = ['#e8a81f', '#0d7280', '#e8e3d8', '#a81628', '#12263a', '#e8f6f7'];
   const texts = ['#1c1c22', '#ffffff', '#1c1c22', '#ffffff', '#f2b33d', '#08525a'];
   ctx.fillStyle = colors[index % colors.length];
   ctx.fillRect(x, y, w, h);
+  ctx.fillStyle = 'rgba(0,0,0,0.28)';
+  ctx.fillRect(x, y + h - 2, w, 2);
   ctx.fillStyle = texts[index % texts.length];
   ctx.fillText(BOARD_TEXTS[index % BOARD_TEXTS.length], x + w / 2, y + h / 2 + 0.5);
 }
@@ -123,18 +140,18 @@ function board(ctx, x, y, w, h, index) {
 function drawFloodlightGlow(ctx) {
   ctx.save();
   ctx.globalCompositeOperation = 'lighter';
-  for (const [x, y] of [[70, 66], [VIEW.width - 70, 66], [70, 690], [VIEW.width - 70, 690]]) {
+  for (const [x, y] of [[70, 70], [VIEW.width - 70, 70], [70, 680], [VIEW.width - 70, 680]]) {
     const glow = ctx.createRadialGradient(x, y, 4, x, y, 210);
-    glow.addColorStop(0, 'rgba(255,246,214,0.20)');
+    glow.addColorStop(0, 'rgba(255,246,214,0.15)');
     glow.addColorStop(1, 'rgba(255,246,214,0)');
     ctx.fillStyle = glow;
     ctx.fillRect(x - 210, y - 210, 420, 420);
     // The lamp bank itself.
-    ctx.fillStyle = '#fff6d6';
+    ctx.fillStyle = 'rgba(255,246,214,0.85)';
     for (let r = 0; r < 2; r += 1) {
       for (let c = 0; c < 4; c += 1) {
         ctx.beginPath();
-        ctx.arc(x - 15 + c * 10, y - 5 + r * 10, 3.2, 0, Math.PI * 2);
+        ctx.arc(x - 12 + c * 8, y - 4 + r * 8, 2.4, 0, Math.PI * 2);
         ctx.fill();
       }
     }
@@ -156,33 +173,42 @@ function paintPitchLayer() {
   const ctx = layer.getContext('2d');
   const random = makeSeededRandom(112358);
 
-  // Apron of darker grass between the lines and the boards.
-  ctx.fillStyle = '#2c6e35';
+  // Apron of darker grass between the lines and the boards: a dark frame
+  // that sets the bright playing surface off from the stands.
+  ctx.fillStyle = '#245a2c';
   ctx.fillRect(PITCH.left - 40, PITCH.top - 14, PITCH.width + 80, PITCH.height + 28);
 
   // Mow stripes running across the pitch.
   const stripes = 12;
   const stripeW = PITCH.width / stripes;
   for (let i = 0; i < stripes; i += 1) {
-    ctx.fillStyle = i % 2 === 0 ? '#3d9147' : '#358240';
+    ctx.fillStyle = i % 2 === 0 ? '#449c4d' : '#33803d';
     ctx.fillRect(PITCH.left + i * stripeW, PITCH.top, stripeW + 1, PITCH.height);
+  }
+
+  // Cross bands over the stripes give the classic chequered mow, and the
+  // light/dark rhythm makes player movement easy to read.
+  const bandH = PITCH.height / 6;
+  for (let i = 0; i < 6; i += 1) {
+    ctx.fillStyle = i % 2 === 0 ? 'rgba(255,255,220,0.045)' : 'rgba(0,40,0,0.075)';
+    ctx.fillRect(PITCH.left, PITCH.top + i * bandH, PITCH.width, bandH + 1);
   }
 
   // A soft sheen down the middle, as if under lights.
   const sheen = ctx.createRadialGradient(
     PITCH.centerX, PITCH.centerY, 80, PITCH.centerX, PITCH.centerY, 720,
   );
-  sheen.addColorStop(0, 'rgba(255,255,230,0.10)');
-  sheen.addColorStop(0.65, 'rgba(255,255,230,0)');
-  sheen.addColorStop(1, 'rgba(0,30,0,0.16)');
+  sheen.addColorStop(0, 'rgba(255,255,230,0.13)');
+  sheen.addColorStop(0.62, 'rgba(255,255,230,0)');
+  sheen.addColorStop(1, 'rgba(0,30,0,0.24)');
   ctx.fillStyle = sheen;
   ctx.fillRect(PITCH.left, PITCH.top, PITCH.width, PITCH.height);
 
   // Grass speckle so the surface is not flat colour.
-  for (let i = 0; i < 5200; i += 1) {
+  for (let i = 0; i < 3400; i += 1) {
     const x = PITCH.left + random() * PITCH.width;
     const y = PITCH.top + random() * PITCH.height;
-    ctx.fillStyle = random() < 0.5 ? 'rgba(0,60,10,0.13)' : 'rgba(190,255,170,0.10)';
+    ctx.fillStyle = random() < 0.5 ? 'rgba(0,60,10,0.09)' : 'rgba(190,255,170,0.07)';
     ctx.fillRect(x, y, 2, 2);
   }
 
@@ -207,9 +233,9 @@ function paintPitchLayer() {
 
 function drawMarkings(ctx) {
   ctx.save();
-  ctx.strokeStyle = 'rgba(255,255,255,0.92)';
-  ctx.fillStyle = 'rgba(255,255,255,0.92)';
-  ctx.lineWidth = 3;
+  ctx.strokeStyle = 'rgba(255,255,255,0.96)';
+  ctx.fillStyle = 'rgba(255,255,255,0.96)';
+  ctx.lineWidth = 3.5;
   ctx.shadowColor = 'rgba(0,0,0,0.25)';
   ctx.shadowBlur = 2;
   ctx.shadowOffsetY = 1;
@@ -296,9 +322,9 @@ export function drawGoalNets(ctx) {
     ctx.fill();
     // Net mesh: two families of diagonal threads, clipped to the box.
     ctx.clip();
-    ctx.fillStyle = 'rgba(240,248,255,0.13)';
+    ctx.fillStyle = 'rgba(240,248,255,0.17)';
     ctx.fillRect(Math.min(lineX, backX), GOAL.topY, GOAL.depth, GOAL.halfMouth * 2);
-    ctx.strokeStyle = 'rgba(255,255,255,0.5)';
+    ctx.strokeStyle = 'rgba(255,255,255,0.62)';
     ctx.lineWidth = 1;
     const minX = Math.min(lineX, backX);
     for (let d = -GOAL.halfMouth * 2; d < GOAL.depth + GOAL.halfMouth * 2; d += 9) {
@@ -322,8 +348,8 @@ export function drawGoalPosts(ctx) {
   for (const side of [-1, 1]) {
     const lineX = side < 0 ? PITCH.left : PITCH.right;
     // Crossbar shadow line across the mouth, then the posts themselves.
-    ctx.strokeStyle = 'rgba(255,255,255,0.95)';
-    ctx.lineWidth = 5;
+    ctx.strokeStyle = 'rgba(255,255,255,0.97)';
+    ctx.lineWidth = 6;
     ctx.lineCap = 'round';
     line(ctx, lineX, GOAL.topY, lineX, GOAL.bottomY);
     for (const postY of [GOAL.topY, GOAL.bottomY]) {
@@ -332,7 +358,7 @@ export function drawGoalPosts(ctx) {
       post.addColorStop(1, '#b9c4ce');
       ctx.fillStyle = post;
       ctx.beginPath();
-      ctx.arc(lineX, postY, GOAL.postRadius + 1.5, 0, Math.PI * 2);
+      ctx.arc(lineX, postY, GOAL.postRadius + 2, 0, Math.PI * 2);
       ctx.fill();
       ctx.strokeStyle = 'rgba(20,30,40,0.35)';
       ctx.lineWidth = 1;

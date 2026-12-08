@@ -68,8 +68,8 @@ function seedConfetti(state, cx, cy, team, count, seed) {
       vy: 60,
       rot: random() * Math.PI,
       vr: 0,
-      w: 5 + random() * 5,
-      h: 3 + random() * 4,
+      w: 6 + random() * 5,
+      h: 3.5 + random() * 4,
       color: colors[Math.floor(random() * colors.length)],
       life: 1.4 + random() * 1.6,
     });
@@ -103,17 +103,17 @@ function coverScene(state) {
   state.stamina = 64;
   state.crowdExcitement = 0.92;
 
-  const shooter = place(state, 0, 'LS', 926, 336, -0.12, { speed: 120, runPhase: 2.2 });
-  place(state, 0, 'RS', 872, 478, 0.1, { speed: 210 });
-  place(state, 0, 'RM', 982, 592, -0.25, { speed: 235 });
-  place(state, 0, 'LM', 694, 152, 0.15, { speed: 190 });
+  const shooter = place(state, 0, 'LS', 918, 340, -0.12, { speed: 150, runPhase: 2.2 });
+  place(state, 0, 'RS', 864, 486, 0.1, { speed: 210 });
+  place(state, 0, 'RM', 976, 596, -0.25, { speed: 235 });
+  place(state, 0, 'LM', 694, 170, 0.15, { speed: 190 });
   place(state, 0, 'CM', 648, 404, 0.05, { speed: 150 });
   place(state, 0, 'LCB', 302, 298, 0.1, { speed: 60 });
   place(state, 0, 'RCB', 326, 472, -0.08, { speed: 55 });
   place(state, 0, 'GK', 152, 378, 0, { speed: 0 });
 
-  place(state, 1, 'GK', 1126, 356, Math.PI, { dive: true, diveDirY: -1 });
-  place(state, 1, 'LCB', 962, 386, 2.7, { speed: 90, stumble: true });
+  place(state, 1, 'GK', 1120, 350, Math.PI, { dive: true, diveDirY: -1 });
+  place(state, 1, 'LCB', 958, 392, 2.7, { speed: 90, stumble: true });
   place(state, 1, 'RCB', 1016, 462, 2.9, { speed: 170 });
   place(state, 1, 'LM', 816, 196, 0.5, { speed: 225 });
   place(state, 1, 'CM', 756, 428, 0.35, { speed: 205 });
@@ -121,7 +121,7 @@ function coverScene(state) {
   place(state, 1, 'LS', 436, 302, 0.2, { speed: 130 });
   place(state, 1, 'RS', 478, 474, -0.15, { speed: 125 });
 
-  setBall(state, 1058, 322, { z: 30, vx: 760, vy: -60, trailFrom: { x: 946, y: 332 }, spin: 2.4 });
+  setBall(state, 1066, 318, { z: 34, vx: 760, vy: -60, trailFrom: { x: 936, y: 334 }, spin: 2.4 });
   state.ball.lastTouchTeam = 0;
   state.ball.shotBy = shooter;
   state.activePlayer = shooter;
@@ -138,10 +138,10 @@ function buildupScene(state) {
   state.crowdExcitement = 0.68;
   state.stats.possessionSeconds = [40, 36];
 
-  const carrier = place(state, 0, 'RS', 898, 468, -0.35, { speed: 95, runPhase: 4.1 });
-  const winger = place(state, 0, 'RM', 986, 578, -0.15, { speed: 240 });
-  place(state, 0, 'LS', 952, 300, 0.05, { speed: 215 });
-  place(state, 0, 'LM', 612, 158, 0.2, { speed: 180 });
+  const carrier = place(state, 0, 'RS', 892, 462, -0.35, { speed: 95, runPhase: 4.1 });
+  const winger = place(state, 0, 'RM', 990, 574, -0.15, { speed: 240 });
+  place(state, 0, 'LS', 956, 296, 0.05, { speed: 215 });
+  place(state, 0, 'LM', 612, 174, 0.2, { speed: 180 });
   place(state, 0, 'CM', 716, 372, 0.1, { speed: 165 });
   place(state, 0, 'LCB', 340, 282, 0.05, { speed: 70 });
   place(state, 0, 'RCB', 364, 486, -0.05, { speed: 65 });
@@ -152,11 +152,11 @@ function buildupScene(state) {
   place(state, 1, 'RCB', 992, 436, 3.0, { speed: 150 });
   place(state, 1, 'LM', 700, 210, 0.65, { speed: 200 });
   place(state, 1, 'CM', 806, 356, 0.8, { speed: 215 });
-  place(state, 1, 'RM', 884, 548, -2.6, { speed: 190 });
+  place(state, 1, 'RM', 872, 540, -2.6, { speed: 190 });
   place(state, 1, 'LS', 512, 322, 0.1, { speed: 90 });
   place(state, 1, 'RS', 548, 452, -0.1, { speed: 85 });
 
-  setBall(state, 920, 460, { owner: carrier, spin: 0.8 });
+  setBall(state, 916, 454, { owner: carrier, spin: 0.8 });
   state.ball.lastTouchTeam = 0;
   state.activePlayer = carrier;
   state.charge = { active: true, power: 0.68, source: 'shot' };
@@ -179,7 +179,7 @@ function goalScene(state) {
   const scorer = place(state, 0, 'LS', 1064, 556, 2.6, { speed: 150, celebrate: true });
   place(state, 0, 'RS', 918, 492, 0.5, { speed: 190, celebrate: true });
   place(state, 0, 'RM', 996, 596, 2.9, { speed: 170, celebrate: true });
-  place(state, 0, 'LM', 700, 168, 0.3, { speed: 120, celebrate: true });
+  place(state, 0, 'LM', 700, 182, 0.3, { speed: 120, celebrate: true });
   place(state, 0, 'CM', 664, 412, 0.2, { speed: 110, celebrate: true });
   place(state, 0, 'LCB', 330, 306, 0.1, { speed: 40, celebrate: true });
   place(state, 0, 'RCB', 352, 478, -0.1, { speed: 40, celebrate: true });
@@ -200,8 +200,8 @@ function goalScene(state) {
   state.activePlayer = scorer;
   showBanner(state, 'GOAL!', "Ember City  ·  Marco Venn  ·  79'", 0, 99);
   state.banner.startedAt = state.time - 0.6;
-  seedConfetti(state, PITCH.right - 90, PITCH.centerY, 0, 150, 777);
-  seedConfetti(state, PITCH.centerX, PITCH.top + 90, 0, 60, 778);
+  seedConfetti(state, PITCH.right - 90, PITCH.centerY, 0, 170, 777);
+  seedConfetti(state, PITCH.centerX, PITCH.top + 90, 0, 70, 778);
 }
 
 // Full time: the report panel over the pitch, Ember 3-1 Tidewater.
@@ -220,26 +220,30 @@ function fulltimeScene(state) {
     possessionSeconds: [68, 52],
   };
 
-  place(state, 0, 'LS', 760, 300, 2.8, { speed: 70, celebrate: true });
-  place(state, 0, 'RS', 700, 470, 3.0, { speed: 65, celebrate: true });
-  place(state, 0, 'RM', 880, 560, 2.9, { speed: 60, celebrate: true });
-  place(state, 0, 'LM', 520, 180, 0.4, { speed: 55, celebrate: true });
+  // Winners celebrate down the left touchline, losers trudge down the
+  // right, so both teams stay visible beside the report panel.
+  place(state, 0, 'LS', 232, 300, 2.8, { speed: 70, celebrate: true });
+  place(state, 0, 'RS', 286, 470, 3.0, { speed: 65, celebrate: true });
+  place(state, 0, 'RM', 210, 560, 2.9, { speed: 60, celebrate: true });
+  place(state, 0, 'LM', 292, 196, 0.4, { speed: 55, celebrate: true });
   place(state, 0, 'CM', 580, 390, 0.2, { speed: 50, celebrate: true });
   place(state, 0, 'LCB', 360, 300, 0.1, { speed: 35 });
   place(state, 0, 'RCB', 380, 480, -0.1, { speed: 35 });
   place(state, 0, 'GK', 190, 378, 0, { speed: 0, celebrate: true });
 
   place(state, 1, 'GK', 1090, 386, Math.PI, { speed: 30 });
-  place(state, 1, 'LCB', 940, 320, 2.9, { speed: 40 });
-  place(state, 1, 'RCB', 950, 460, 3.0, { speed: 40 });
-  place(state, 1, 'LM', 660, 220, 0.7, { speed: 45 });
+  place(state, 1, 'LCB', 1010, 300, 2.9, { speed: 40 });
+  place(state, 1, 'RCB', 1024, 470, 3.0, { speed: 40 });
+  place(state, 1, 'LM', 980, 196, 0.7, { speed: 45 });
   place(state, 1, 'CM', 720, 420, 0.5, { speed: 45 });
-  place(state, 1, 'RM', 820, 580, -0.6, { speed: 45 });
+  place(state, 1, 'RM', 1060, 566, -0.6, { speed: 45 });
   place(state, 1, 'LS', 470, 330, 0.2, { speed: 35 });
   place(state, 1, 'RS', 500, 470, -0.2, { speed: 35 });
 
-  setBall(state, PITCH.centerX, PITCH.centerY, { spin: 0.4 });
+  setBall(state, 262, 522, { spin: 0.4 });
   seedConfetti(state, PITCH.centerX, PITCH.centerY - 40, 0, 90, 999);
+  seedConfetti(state, 220, 300, 0, 40, 1000);
+  seedConfetti(state, 1060, 300, 0, 40, 1001);
 }
 
 const SCENES = {

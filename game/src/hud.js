@@ -37,10 +37,10 @@ function drawTopBar(ctx, state) {
   // Title block, left.
   ctx.textAlign = 'left';
   ctx.fillStyle = GOLD;
-  ctx.font = '900 21px Arial, Helvetica, sans-serif';
+  ctx.font = '900 23px Arial, Helvetica, sans-serif';
   ctx.fillText('DERBY DAY', 22, 20);
-  ctx.fillStyle = 'rgba(244,241,232,0.72)';
-  ctx.font = '700 11.5px Arial, Helvetica, sans-serif';
+  ctx.fillStyle = 'rgba(244,241,232,0.82)';
+  ctx.font = '700 12px Arial, Helvetica, sans-serif';
   ctx.fillText('Ember City  v  Tidewater', 23, 40);
 
   drawScoreboard(ctx, state);
@@ -75,7 +75,7 @@ function drawScoreboard(ctx, state) {
 
   ctx.textAlign = 'center';
   ctx.fillStyle = '#ffffff';
-  ctx.font = '900 31px Arial, Helvetica, sans-serif';
+  ctx.font = '900 34px Arial, Helvetica, sans-serif';
   ctx.fillText(`${state.score[0]} – ${state.score[1]}`, cx - 44, 28);
 
   // Clock pill.
@@ -85,7 +85,7 @@ function drawScoreboard(ctx, state) {
   ctx.strokeStyle = 'rgba(255,210,62,0.55)';
   ctx.stroke();
   ctx.fillStyle = GOLD;
-  ctx.font = '900 21px Arial, Helvetica, sans-serif';
+  ctx.font = '900 23px Arial, Helvetica, sans-serif';
   const clock = state.phase === 'fulltime' ? 'FT' : clockText(state);
   ctx.fillText(clock, cx + 82, 28);
   ctx.restore();
@@ -97,9 +97,9 @@ function teamChip(ctx, x, y, team) {
   roundRect(ctx, x, y, 64, 30, 7);
   ctx.fill();
   ctx.fillStyle = team.trim;
-  ctx.fillRect(x, y + 24, 64, 3.4);
+  ctx.fillRect(x, y + 23.5, 64, 4);
   ctx.fillStyle = '#ffffff';
-  ctx.font = '900 18px Arial, Helvetica, sans-serif';
+  ctx.font = '900 19px Arial, Helvetica, sans-serif';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.shadowColor = 'rgba(0,0,0,0.5)';
@@ -111,18 +111,18 @@ function teamChip(ctx, x, y, team) {
 function drawStaminaBar(ctx, state) {
   const x = PITCH.left + 2;
   const y = PITCH.bottom - 30;
-  const w = 172;
+  const w = 190;
   ctx.save();
-  ctx.fillStyle = 'rgba(10,16,26,0.72)';
+  ctx.fillStyle = 'rgba(10,16,26,0.78)';
   roundRect(ctx, x - 6, y - 17, w + 12, 42, 8);
   ctx.fill();
   ctx.fillStyle = INK;
-  ctx.font = '800 10.5px Arial, Helvetica, sans-serif';
+  ctx.font = '800 11.5px Arial, Helvetica, sans-serif';
   ctx.textAlign = 'left';
   ctx.textBaseline = 'middle';
   ctx.fillText('STAMINA  ·  SHIFT TO SPRINT', x, y - 8);
   ctx.fillStyle = 'rgba(255,255,255,0.18)';
-  roundRect(ctx, x, y, w, 11, 5.5);
+  roundRect(ctx, x, y, w, 12, 6);
   ctx.fill();
   const fraction = clamp(state.stamina / 100, 0, 1);
   const fill = ctx.createLinearGradient(x, 0, x + w, 0);
@@ -130,34 +130,34 @@ function drawStaminaBar(ctx, state) {
   fill.addColorStop(1, fraction < 0.25 ? '#e0483e' : '#7ed957');
   ctx.fillStyle = fill;
   if (fraction > 0.01) {
-    roundRect(ctx, x, y, Math.max(11, w * fraction), 11, 5.5);
+    roundRect(ctx, x, y, Math.max(12, w * fraction), 12, 6);
     ctx.fill();
   }
   ctx.restore();
 }
 
 function drawPossessionStrip(ctx, state) {
-  const w = 172;
+  const w = 190;
   const x = PITCH.right - w - 2;
   const y = PITCH.bottom - 30;
   const emberShare = possessionPercent(state, 0) / 100;
   ctx.save();
-  ctx.fillStyle = 'rgba(10,16,26,0.72)';
+  ctx.fillStyle = 'rgba(10,16,26,0.78)';
   roundRect(ctx, x - 6, y - 17, w + 12, 42, 8);
   ctx.fill();
   ctx.fillStyle = INK;
-  ctx.font = '800 10.5px Arial, Helvetica, sans-serif';
+  ctx.font = '800 11.5px Arial, Helvetica, sans-serif';
   ctx.textBaseline = 'middle';
   ctx.textAlign = 'left';
   ctx.fillText(`POSSESSION  EMB ${Math.round(emberShare * 100)}%`, x, y - 8);
   ctx.textAlign = 'right';
   ctx.fillText(`TID ${100 - Math.round(emberShare * 100)}%`, x + w, y - 8);
   ctx.fillStyle = TEAMS[1].shirt;
-  roundRect(ctx, x, y, w, 11, 5.5);
+  roundRect(ctx, x, y, w, 12, 6);
   ctx.fill();
   ctx.fillStyle = TEAMS[0].shirt;
   if (emberShare > 0.01) {
-    roundRect(ctx, x, y, Math.max(11, w * emberShare), 11, 5.5);
+    roundRect(ctx, x, y, Math.max(12, w * emberShare), 12, 6);
     ctx.fill();
   }
   ctx.restore();
@@ -173,7 +173,7 @@ function drawShotPowerMeter(ctx, state) {
   roundRect(ctx, x - 12, y - 24, w + 24, 56, 10);
   ctx.fill();
   ctx.fillStyle = INK;
-  ctx.font = '900 13px Arial, Helvetica, sans-serif';
+  ctx.font = '900 14px Arial, Helvetica, sans-serif';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.fillText('SHOT POWER', VIEW.width / 2, y - 12);
@@ -199,15 +199,15 @@ function drawShotPowerMeter(ctx, state) {
   const shooter = state.activePlayer;
   if (shooter) {
     ctx.save();
-    ctx.lineWidth = 5;
+    ctx.lineWidth = 5.5;
     ctx.lineCap = 'round';
     ctx.strokeStyle = 'rgba(10,16,26,0.55)';
     ctx.beginPath();
-    ctx.arc(shooter.x, shooter.y - 34, 24, Math.PI * 0.85, Math.PI * 2.15);
+    ctx.arc(shooter.x, shooter.y - 44, 27, Math.PI * 0.85, Math.PI * 2.15);
     ctx.stroke();
     ctx.strokeStyle = power > 0.86 ? '#e0483e' : '#ffd23e';
     ctx.beginPath();
-    ctx.arc(shooter.x, shooter.y - 34, 24, Math.PI * 0.85, Math.PI * (0.85 + 1.3 * power));
+    ctx.arc(shooter.x, shooter.y - 44, 27, Math.PI * 0.85, Math.PI * (0.85 + 1.3 * power));
     ctx.stroke();
     ctx.restore();
   }
@@ -215,11 +215,11 @@ function drawShotPowerMeter(ctx, state) {
 
 function drawMessagePill(ctx, state) {
   ctx.save();
-  ctx.font = '800 16px Arial, Helvetica, sans-serif';
-  const w = ctx.measureText(state.message).width + 44;
+  ctx.font = '800 17px Arial, Helvetica, sans-serif';
+  const w = ctx.measureText(state.message).width + 48;
   const x = VIEW.width / 2 - w / 2;
-  ctx.fillStyle = 'rgba(10,16,26,0.82)';
-  roundRect(ctx, x, 62, w, 32, 16);
+  ctx.fillStyle = 'rgba(10,16,26,0.85)';
+  roundRect(ctx, x, 61, w, 34, 17);
   ctx.fill();
   ctx.strokeStyle = 'rgba(255,210,62,0.6)';
   ctx.lineWidth = 1.2;
@@ -227,7 +227,7 @@ function drawMessagePill(ctx, state) {
   ctx.fillStyle = INK;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.fillText(state.message, VIEW.width / 2, 79);
+  ctx.fillText(state.message, VIEW.width / 2, 78.5);
   ctx.restore();
 }
 
@@ -247,9 +247,14 @@ function drawBanner(ctx, state) {
   const titleW = ctx.measureText(banner.title).width;
   const bandW = Math.max(titleW + 90, 460);
   ctx.fillStyle = team ? team.shirtDark : '#141c2c';
-  ctx.globalAlpha = 0.92;
+  ctx.globalAlpha = 0.94;
+  ctx.shadowColor = 'rgba(0,0,0,0.55)';
+  ctx.shadowBlur = 22;
+  ctx.shadowOffsetY = 8;
   roundRect(ctx, -bandW / 2, -66, bandW, 138, 18);
   ctx.fill();
+  ctx.shadowBlur = 0;
+  ctx.shadowOffsetY = 0;
   ctx.globalAlpha = 1;
   ctx.strokeStyle = team ? team.trim : GOLD;
   ctx.lineWidth = 3.5;
@@ -274,8 +279,8 @@ function drawControlsHint(ctx, state) {
   ctx.save();
   ctx.fillStyle = '#0d1320';
   ctx.fillRect(0, VIEW.height - 26, VIEW.width, 26);
-  ctx.fillStyle = 'rgba(244,241,232,0.82)';
-  ctx.font = '700 12.5px Arial, Helvetica, sans-serif';
+  ctx.fillStyle = 'rgba(244,241,232,0.9)';
+  ctx.font = '700 13px Arial, Helvetica, sans-serif';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   const hint =
@@ -372,13 +377,13 @@ export function drawFullTime(ctx, state) {
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.fillStyle = GOLD;
-  ctx.font = '900 30px Arial, Helvetica, sans-serif';
+  ctx.font = '900 32px Arial, Helvetica, sans-serif';
   ctx.fillText('FULL TIME', VIEW.width / 2, y + 42);
 
   teamChip(ctx, VIEW.width / 2 - 196, y + 66, TEAMS[0]);
   teamChip(ctx, VIEW.width / 2 + 132, y + 66, TEAMS[1]);
   ctx.fillStyle = '#ffffff';
-  ctx.font = '900 58px Arial, Helvetica, sans-serif';
+  ctx.font = '900 62px Arial, Helvetica, sans-serif';
   ctx.fillText(`${state.score[0]} – ${state.score[1]}`, VIEW.width / 2, y + 84);
   ctx.fillStyle = 'rgba(244,241,232,0.85)';
   ctx.font = '700 16px Arial, Helvetica, sans-serif';
